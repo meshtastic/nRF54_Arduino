@@ -18,8 +18,8 @@ support, and there are no plans to add any. Use PlatformIO.
 | `xiao_nrf54l15` | nRF54L15 | Seeed Studio XIAO nRF54L15 |
 | `xiao_nrf54l15_sense` | nRF54L15 | Seeed Studio XIAO nRF54L15 Sense |
 | `nrf54l15dk` | nRF54L15 | Nordic nRF54L15-DK |
-| `nrf54l10dk` | nRF54L10 | Nordic nRF54L15-DK with L10 silicon |
-| `nrf54l05dk` | nRF54L05 | Nordic nRF54L15-DK with L05 silicon |
+| `nrf54l10dk` | nRF54L10 | Nordic nRF54L15-DK, emulating the nRF54L10 |
+| `nrf54l05dk` | nRF54L05 | Nordic nRF54L15-DK, emulating the nRF54L05 |
 
 Board JSONs and upload tooling live in the
 [PlatformIO platform repo](https://github.com/meshtastic/platform-nordicnrf54).

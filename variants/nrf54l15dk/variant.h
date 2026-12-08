@@ -50,7 +50,7 @@ extern "C"
 #define NUM_ANALOG_INPUTS    (8)
 #define NUM_ANALOG_OUTPUTS   (0)
 
-// LEDs (active low): LED0 P2.09, LED1 P1.10, LED2 P2.07, LED3 P1.14
+// LEDs (active high): LED0 P2.09, LED1 P1.10, LED2 P2.07, LED3 P1.14
 #define PIN_LED1             (73)
 #define PIN_LED2             (42)
 #define PIN_LED3             (71)
@@ -62,7 +62,7 @@ extern "C"
 #define LED_RED              PIN_LED1
 #define LED_BLUE             PIN_LED2
 
-#define LED_STATE_ON         0         // State when LED is lit (active low)
+#define LED_STATE_ON         1
 
 // Buttons (active low): BTN0 P1.13, BTN1 P1.09, BTN2 P1.08, BTN3 P0.04
 #define PIN_BUTTON1          (45)
@@ -97,14 +97,14 @@ static const uint8_t A7  = PIN_A7;
  * Serial interfaces
  */
 
-// Serial1: VCOM0 on the on-board J-Link (UARTE20): TX P1.04, RX P1.05
+// Serial1 (Serial): VCOM1 on the on-board J-Link (UARTE20): TX P1.04, RX P1.05
 #define PIN_SERIAL1_RX      (37)
 #define PIN_SERIAL1_TX      (36)
 #define SERIAL1_UARTE       NRF_UARTE20
 #define SERIAL1_IRQN        SERIAL20_IRQn
 #define SERIAL1_IRQ_HANDLER SERIAL20_IRQHandler
 
-// Serial2: VCOM1 on the on-board J-Link (UARTE30): TX P0.00, RX P0.01
+// Serial2: VCOM0 on the on-board J-Link (UARTE30): TX P0.00, RX P0.01
 #define PIN_SERIAL2_RX      (1)
 #define PIN_SERIAL2_TX      (0)
 #define SERIAL2_UARTE       NRF_UARTE30

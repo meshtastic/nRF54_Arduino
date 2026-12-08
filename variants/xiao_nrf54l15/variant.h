@@ -73,9 +73,19 @@ static const uint8_t A7  = PIN_A7;
  * Serial interfaces
  */
 
-// Serial1 — default UART on D6 (TX) / D7 (RX)
-#define PIN_SERIAL1_TX      (6)   // P2.08
-#define PIN_SERIAL1_RX      (7)   // P2.07
+// Serial1 (Serial): the SAMD11 USB bridge (UARTE20)
+#define PIN_SERIAL1_TX      PIN_SAMD11_RX
+#define PIN_SERIAL1_RX      PIN_SAMD11_TX
+#define SERIAL1_UARTE       NRF_UARTE20
+#define SERIAL1_IRQN        SERIAL20_IRQn
+#define SERIAL1_IRQ_HANDLER SERIAL20_IRQHandler
+
+// Serial2: D6 (TX) / D7 (RX). UARTE00 shares SERIAL00 with SPI (SPIM00), so use one or the other.
+#define PIN_SERIAL2_TX      (6)   // P2.08
+#define PIN_SERIAL2_RX      (7)   // P2.07
+#define SERIAL2_UARTE       NRF_UARTE00
+#define SERIAL2_IRQN        SERIAL00_IRQn
+#define SERIAL2_IRQ_HANDLER SERIAL00_IRQHandler
 
 /*
  * SPI Interfaces
@@ -97,7 +107,7 @@ static const uint8_t SCK  = PIN_SPI_SCK;
  * Route Wire to TWIM22, a dedicated TWI controller, instead of the default
  * NRF_TWIM0 alias which lands on SERIAL20 (shared with SPIM20/UARTE20). This
  * matches the NRF54L15-Clean-Arduino-core XIAO convention and keeps I2C free
- * of the SERIALx fabric used by SPI/Serial1 on the P2 header pins.
+ * of the SERIALx instances used by Serial1, Serial2 and SPI.
  */
 #define WIRE_INTERFACES_COUNT 1
 
