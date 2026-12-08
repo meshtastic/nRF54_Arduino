@@ -100,9 +100,8 @@ static inline void grtc_int_compare_disable(uint32_t cc_channel)
 
 /* OS ticks stay on a grid that starts with the scheduler, instead of being re-armed one period after
  * whenever the interrupt happened to run. Grid tick n falls at grtc_tick_base + ceil(n * 10^6 /
- * configTICK_RATE_HZ) us: 10^6 / 1024 is not an integer, and stepping by the truncated
- * portNRF_GRTC_TICKS_PER_SYSTICK (976 us) ran the tick count, and millis() with it, 576 ppm fast,
- * about 50 s a day. Rounding up makes tick n due exactly when grtc_ticks_due() counts it. */
+ * configTICK_RATE_HZ) us, so the tick count, and millis() with it, does not drift at rates that don't
+ * divide 10^6 either. Rounding up makes tick n due exactly when grtc_ticks_due() counts it. */
 static uint64_t grtc_tick_base;
 /* Grid ticks accounted so far; the next one falls due at grtc_tick_time(grtc_ticks + 1) */
 static uint64_t grtc_ticks;
