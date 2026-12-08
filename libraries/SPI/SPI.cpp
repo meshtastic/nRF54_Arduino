@@ -69,8 +69,8 @@ void SPIClass::_configure(uint8_t mode, uint8_t bitOrder)
 void SPIClass::_setFrequency(uint32_t freq)
 {
   // nRF54L SPIM uses PRESCALER register: SPI_CLK = PCLK / PRESCALER
-  // PCLK is typically 128 MHz for nRF54L
-  // Prescaler must be even, minimum 2
+  // PCLK of SPIM00 is 128 MHz. Its prescaler must be even and 4 to 126, so about 1 MHz
+  // is the slowest clock it can make.
   uint32_t prescaler;
 
   if (freq >= 32000000) {
@@ -83,14 +83,8 @@ void SPIClass::_setFrequency(uint32_t freq)
     prescaler = 32;      // 4 MHz
   } else if (freq >= 2000000) {
     prescaler = 64;      // 2 MHz
-  } else if (freq >= 1000000) {
-    prescaler = 128;     // 1 MHz
-  } else if (freq >= 500000) {
-    prescaler = 256;     // 500 kHz
-  } else if (freq >= 250000) {
-    prescaler = 512;     // 250 kHz
   } else {
-    prescaler = 1024;    // 125 kHz
+    prescaler = 126;     // 1.016 MHz
   }
 
   nrf_spim_prescaler_set(_p_spim, prescaler);
