@@ -449,9 +449,8 @@ void TwoWire::onService(void)
 //
 // Default mapping uses the legacy nRF52 names that nrf54l_compat.h aliases to
 // nRF54L TWIM20/TWIM22 (SERIAL20/22 fabric). Boards that share their SERIALx
-// fabric with SPI or UART on the same pins (e.g. XIAO nRF54L15, where SPI and
-// Serial1 both want SERIAL00) should pick dedicated TWI controllers in their
-// variant.h, e.g.:
+// fabric with SPI or UART (e.g. XIAO nRF54L15, where Serial1 uses SERIAL20)
+// should pick dedicated TWI controllers in their variant.h, e.g.:
 //
 //     #define WIRE_TWIM       NRF_TWIM22
 //     #define WIRE_TWIS       NRF_TWIS22

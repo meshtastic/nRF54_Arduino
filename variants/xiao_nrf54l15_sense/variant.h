@@ -86,6 +86,7 @@ static const uint8_t A7  = PIN_A7;
 #define SERIAL2_UARTE       NRF_UARTE00
 #define SERIAL2_IRQN        SERIAL00_IRQn
 #define SERIAL2_IRQ_HANDLER SERIAL00_IRQHandler
+#define SERIAL_PORT_HARDWARE_OPEN Serial2
 
 /*
  * SPI Interfaces
