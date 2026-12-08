@@ -22,6 +22,20 @@ extern "C" {
 }
 #include "WMath.h"
 
+// libc keeps the random state per task, but randomSeed() has to apply to all of them.
+// Same generator as in newlib.
+static uint64_t rand_state = 1;
+
+extern "C" int rand( void )
+{
+  rand_state = rand_state * 6364136223846793005ULL + 1;
+  return (int) ((rand_state >> 32) & RAND_MAX);
+}
+
+extern "C" void srand( unsigned seed )   { rand_state = seed; }
+extern "C" long random( void )           { return rand(); }
+extern "C" void srandom( unsigned seed ) { srand(seed); }
+
 extern void randomSeed( uint32_t dwSeed )
 {
   if ( dwSeed != 0 )
