@@ -21,7 +21,7 @@
 
 #include "WString.h"
 #include "itoa.h"
-#include "avr/dtostrf.h"
+#include <stdio.h>
 
 /*********************************************/
 /*  Constructors                             */
@@ -110,15 +110,13 @@ String::String(unsigned long value, unsigned char base)
 String::String(float value, unsigned char decimalPlaces)
 {
 	init();
-	char buf[33];
-	*this = dtostrf(value, (decimalPlaces + 2), decimalPlaces, buf);
+	concatFloat(value, decimalPlaces);
 }
 
 String::String(double value, unsigned char decimalPlaces)
 {
 	init();
-	char buf[33];
-	*this = dtostrf(value, (decimalPlaces + 2), decimalPlaces, buf);
+	concatFloat(value, decimalPlaces);
 }
 
 String::~String()
@@ -194,16 +192,7 @@ String & String::copy(const __FlashStringHelper *pstr, unsigned int length)
 #if __cplusplus >= 201103L || defined(__GXX_EXPERIMENTAL_CXX0X__)
 void String::move(String &rhs)
 {
-	if (buffer) {
-		if (capacity >= rhs.len) {
-			strcpy(buffer, rhs.buffer);
-			len = rhs.len;
-			rhs.len = 0;
-			return;
-		} else {
-			free(buffer);
-		}
-	}
+	free(buffer);
 	buffer = rhs.buffer;
 	capacity = rhs.capacity;
 	len = rhs.len;
@@ -267,9 +256,14 @@ unsigned char String::concat(const char *cstr, unsigned int length)
 	unsigned int newlen = len + length;
 	if (!cstr) return 0;
 	if (length == 0) return 1;
+	// cstr may point into this string, and reserve() may move it
+	uintptr_t offset = (uintptr_t)cstr - (uintptr_t)buffer;
+	bool own = offset < len;
 	if (!reserve(newlen)) return 0;
-	strcpy(buffer + len, cstr);
+	if (own) cstr = buffer + offset;
+	memcpy(buffer + len, cstr, length);
 	len = newlen;
+	buffer[len] = 0;
 	return 1;
 }
 
@@ -322,18 +316,23 @@ unsigned char String::concat(unsigned long num)
 	return concat(buf, strlen(buf));
 }
 
+unsigned char String::concatFloat(double value, unsigned char decimalPlaces)
+{
+	int length = snprintf(NULL, 0, "%*.*f", decimalPlaces + 2, decimalPlaces, value);
+	if (length < 0 || !reserve(len + length)) return 0;
+	snprintf(buffer + len, length + 1, "%*.*f", decimalPlaces + 2, decimalPlaces, value);
+	len += length;
+	return 1;
+}
+
 unsigned char String::concat(float num)
 {
-	char buf[20];
-	char* string = dtostrf(num, 4, 2, buf);
-	return concat(string, strlen(string));
+	return concatFloat(num, 2);
 }
 
 unsigned char String::concat(double num)
 {
-	char buf[20];
-	char* string = dtostrf(num, 4, 2, buf);
-	return concat(string, strlen(string));
+	return concatFloat(num, 2);
 }
 
 unsigned char String::concat(const __FlashStringHelper * str)
@@ -496,7 +495,7 @@ unsigned char String::startsWith( const String &s2 ) const
 
 unsigned char String::startsWith( const String &s2, unsigned int offset ) const
 {
-	if (offset > len - s2.len || !buffer || !s2.buffer) return 0;
+	if (s2.len > len || offset > len - s2.len || !buffer || !s2.buffer) return 0;
 	return strncmp( &buffer[offset], s2.buffer, s2.len ) == 0;
 }
 
@@ -573,7 +572,7 @@ int String::indexOf(const String &s2) const
 
 int String::indexOf(const String &s2, unsigned int fromIndex) const
 {
-	if (fromIndex >= len) return -1;
+	if (fromIndex >= len || !s2.buffer) return -1;
 	const char *found = strstr(buffer + fromIndex, s2.buffer);
 	if (found == NULL) return -1;
 	return found - buffer;
@@ -645,6 +644,11 @@ void String::replace(char find, char replace)
 void String::replace(const String& find, const String& replace)
 {
 	if (len == 0 || find.len == 0) return;
+	if (&replace == this) {
+		String copy(replace);
+		if (copy) this->replace(find, copy);
+		return;
+	}
 	int diff = replace.len - find.len;
 	char *readFrom = buffer;
 	char *foundAt;
@@ -680,7 +684,7 @@ void String::replace(const String& find, const String& replace)
 			len += diff;
 			buffer[len] = 0;
 			memcpy(buffer + index, replace.buffer, replace.len);
-			index--;
+			index -= find.len;
 		}
 	}
 }
