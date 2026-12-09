@@ -63,10 +63,13 @@ platform-side. If it affects what gets compiled, it's framework-side.
 The platform's
 [`builder/frameworks/arduino/adafruit.py`](https://github.com/meshtastic/platform-nordicnrf54/blob/master/builder/frameworks/arduino/adafruit.py)
 adds `-include cores/nRF5/nordic/nrf54l_compat.h` to CCFLAGS. This
-aliases nRF52 peripheral names (`NRF_PWM0..2`, `NRF_TWIM0/1`,
-`NRF_SPIM0/2`, `NRF_UARTE0/1`, `NRF_GPIOTE`, `NRF_TIMER2`, etc.) to
-their nRF54L equivalents. **Most of the Adafruit code compiles
-unmodified because of this header.**
+aliases nRF52 peripheral names to nRF54L instances: `NRF_PWM0..2` ->
+`NRF_PWM20..22`, `NRF_SPIM0/2` -> `NRF_SPIM00/21`, `NRF_TWIM0/1` ->
+`NRF_TWIM20/22`, `NRF_TWIS0/1` -> `NRF_TWIS20/22`, `NRF_GPIOTE` ->
+`NRF_GPIOTE20`, `NRF_QDEC` -> `NRF_QDEC20`, plus the combined SPIM/TWIM
+IRQ names -> `SERIAL20/22` and `QDEC_IRQn` -> `QDEC20_IRQn`. **The
+Adafruit PWM, Tone, SPI, Wire and RotaryEncoder code and the variant pin
+tables use these names unmodified because of this header.**
 
 Scope rule for `nrf54l_compat.h`: **symbol-name aliases only**.
 Register-shape changes (split-bank `INTENSETn`, split
@@ -80,32 +83,27 @@ and `wiring_digital.c` for two existing precedents).
 
 Every driver `.c` file in `cores/nRF5/nordic/nrfx/drivers/src/` is
 wrapped in `#if NRFX_CHECK(NRFX_<X>_ENABLED) ... #endif`, and
-`cores/nRF5/nordic/nrfx_config.h` defaults every driver to
-`_ENABLED = 1`. **Drivers are disabled only after the compiler flags
-a specific error.** Current disable list (with the error that prompted
-each):
+`cores/nRF5/nordic/nrfx_config.h` sets each driver explicitly to `1`,
+or to `0` with a comment naming the error that prompted it.
+`NRFX_CHECK` treats an undefined macro as 0, so a driver added by an
+nrfx update stays compiled out until it gets its own `_ENABLED 1` line.
+**Drivers are disabled only after the compiler flags a specific error.**
+The IPCT helper (`nrfx/helpers/internal/nrfx_gppiv1_ipct.c`) is gated
+the same way by `NRFX_IPCT_ENABLED`.
 
-- `NRFX_ADC_ENABLED = 0` — `NRF_ADC / ADC_IRQn` undeclared (nRF51 legacy ADC)
-- `NRFX_BELLBOARD_ENABLED = 0` — `NRF_BELLBOARD` undeclared (nRF54H IPC); also the source of cryptic `nrfx_utils.h:517` errors via `NRFX_OFFSETOF`
-- `NRFX_CLOCK_LFCLK_ENABLED = 0` — `NRFX_CLOCK_CONFIG_LF_SRC` undefined; LFCLK is started by `cores/nRF5/wiring.c` directly
-- `NRFX_IPCT_ENABLED = 0` — IPCT is nRF54H DPPI cross-domain routing; the helper in `nrfx/helpers/internal/nrfx_gppiv1_ipct.c` `#errors` "Platform not supported" otherwise
-- `NRFX_VEVIF_ENABLED = 0` — VPR-coprocessor-side driver; the app-core MDK has `VPR00_IRQHandler` but not the `VPRCLIC_*_IRQn` vectors `nrfx_vevif.c` needs
-- `NRFX_USBD_ENABLED = NRFX_USBREG_ENABLED = 0` — no USB peripheral on nRF54L
-
-When a new driver fails to compile, add it to the disabled list in
-`nrfx_config.h` with a one-line comment naming the error. Do not
+When a new driver fails to compile, set it to 0 in `nrfx_config.h`
+with a one-line comment naming the error. Do not
 preemptively disable drivers just because the framework doesn't link
 against them — the linker eliminates unused code via `--gc-sections`.
 
-### `wiring_analog_nRF52.c` is `#if NRF52`-gated
+### SAADC lives in `wiring_analog_nRF54L.c`
 
-The nRF54L SAADC implementation lives in
-`cores/nRF5/wiring_analog_nRF54L.c`. nRF54L's SAADC differs from nRF52
-in five ways: 0.9 V internal reference (not 0.6 V), multiplier gain
-enum (`Gain2_8` = 2/8, not `Gain1_6` = 1/6), microsecond TACQ count
-(not enum), byte-count `MAXCNT` (not sample count), structured PSELP
-(`CONNECT | PORT | PIN`, not `AnalogInput0..7`). Don't try to merge
-the two — they're genuinely different peripherals.
+`cores/nRF5/wiring_analog_nRF54L.c` is the only SAADC implementation.
+nRF54L's SAADC differs from nRF52: 0.9 V internal reference (not
+0.6 V), multiplier gain enum (`Gain2_8` = 2/8, not `Gain1_6` = 1/6),
+TACQ in 125 ns steps (`(TACQ+1) * 125 ns`, 1..319, up to 40 us) instead
+of an enum, a new TCONV field, byte-count `MAXCNT` (not sample count),
+structured PSELP (`CONNECT | PORT | PIN`, not `AnalogInput0..7`).
 
 ### No MBR: the application forwards SoftDevice interrupts
 

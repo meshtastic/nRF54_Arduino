@@ -57,9 +57,9 @@ package, and toolchains automatically on first build.
 - **`nrf54l_compat.h`** force-included by the platform's build script.
   Aliases nRF52 peripheral names to their nRF54L equivalents
   (`NRF_PWM0..2` → `NRF_PWM20..22`, `NRF_TWIM0/1` → `NRF_TWIM20/22`,
-  `NRF_SPIM0/2` → `NRF_SPIM00/21`, `NRF_UARTE0/1` → `NRF_UARTE00/20`,
-  `NRF_GPIOTE` → `NRF_GPIOTE20`, etc.) so most of the Adafruit core code
-  compiles unmodified
+  `NRF_SPIM0/2` → `NRF_SPIM00/21`, `NRF_TWIS0/1` → `NRF_TWIS20/22`,
+  `NRF_GPIOTE` → `NRF_GPIOTE20`, `NRF_QDEC` → `NRF_QDEC20`) so the
+  Adafruit PWM, Tone, SPI, Wire and RotaryEncoder code compiles unmodified
 - **`wiring_analog_nRF54L.c`** — dedicated SAADC implementation for
   nRF54L (different reference voltage, multiplier gains, microsecond
   TACQ, byte-count MAXCNT, structured PSELP)
