@@ -3,8 +3,9 @@
 #include <malloc.h>
 
 // Core tests that need a board: flash it, open the serial port, send any
-// character. CI only builds it. Each check prints PASS or FAIL; a crash shows
-// as the check that was announced last.
+// character. CI only builds it. Each check prints PASS or FAIL. If the output
+// stops, the next check crashed; the ones that crashed before they were fixed
+// also print their name first.
 
 static int failed;
 
