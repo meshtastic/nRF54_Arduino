@@ -105,10 +105,9 @@ static const uint8_t SCK  = PIN_SPI_SCK;
 /*
  * Wire Interfaces
  *
- * Route Wire to TWIM22, a dedicated TWI controller, instead of the default
- * NRF_TWIM0 alias which lands on SERIAL20 (shared with SPIM20/UARTE20). This
- * matches the NRF54L15-Clean-Arduino-core XIAO convention and keeps I2C free
- * of the SERIALx instances used by Serial1, Serial2 and SPI.
+ * Route Wire to TWIM22 instead of TWIM20, the default NRF_TWIM0 alias. SPIM,
+ * SPIS, TWIM, TWIS and UARTE with the same number share one SERIALxx instance,
+ * and SERIAL20 runs Serial1 (UARTE20). Nothing else on the XIAO uses SERIAL22.
  */
 #define WIRE_INTERFACES_COUNT 1
 

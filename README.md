@@ -99,10 +99,11 @@ scripts.
   over UART, not over native CDC.
 - **No `Adafruit_nRFCrypto`.** nRF52840's CryptoCell CC310 is replaced
   by CRACEN on nRF54L. Use `nRF54Crypto/` instead.
-- **HardwarePWM and Wire share peripheral fabric on XIAO.** On the XIAO
-  variants, `Wire` is routed to TWIM22 (a dedicated TWI controller)
-  via a per-variant override so it doesn't compete with SPI/UARTE on
-  the SERIAL00/SERIAL20 fabric. See
+- **Shared serial instances on XIAO.** SPIM, SPIS, TWIM, TWIS and UARTE
+  with the same number share one SERIALxx instance. On the XIAO variants
+  `Serial1` is UARTE20, `Serial2` is UARTE00 and `SPI` is SPIM00, so
+  `Serial2` and `SPI` exclude each other. A per-variant override moves
+  `Wire` to TWIM22. See
   [variants/xiao_nrf54l15/variant.h](variants/xiao_nrf54l15/variant.h).
 - **PIN pairing uses LE Secure Connections.** s145 rates legacy passkey
   pairing as unauthenticated (security level 2); characteristics with MITM
