@@ -24,8 +24,8 @@ extern "C"
 #endif // __cplusplus
 
 // Number of pins defined in PinDescription array
-#define PINS_COUNT           (24)
-#define NUM_DIGITAL_PINS     (24)
+#define PINS_COUNT           (25)
+#define NUM_DIGITAL_PINS     (25)
 #define NUM_ANALOG_INPUTS    (8)
 #define NUM_ANALOG_OUTPUTS   (0)
 
@@ -45,8 +45,8 @@ extern "C"
 #define PIN_BUTTON1          (17)  // P0.00
 
 /*
- * Analog pins — mapped to D0..D7 which correspond to SAADC-capable pins
- * (The XIAO maps A0..A7 to D0..D7)
+ * Analog pins: the XIAO maps A0..A7 to D0..D7, but only A0..A3 (AIN0..AIN3) and A5 (AIN4) have an
+ * SAADC input. AIN7 is PIN_VBAT_READ.
  */
 #define PIN_A0               (0)
 #define PIN_A1               (1)
@@ -127,8 +127,8 @@ static const uint8_t SCK  = PIN_SPI_SCK;
 #define PIN_IMU_MIC_PWR      (20)  // P0.01 — Sense IMU+MIC power enable
 #define PIN_RF_SW            (21)  // P2.03 — RF switch power enable
 #define PIN_RF_SW_CTL        (22)  // P2.05 — RF path select (0=ceramic, 1=ext)
-#define PIN_VBAT_EN          (23)  // P1.15 — VBAT divider enable
-#define PIN_VBAT_READ        PIN_A7  // P1.14 — VBAT divider sense
+#define PIN_VBAT_EN          (23)  // P1.15 — VBAT divider enable, wait 5 ms before reading
+#define PIN_VBAT_READ        (24)  // P1.14 — VBAT divider sense, half the battery voltage
 
 #ifdef __cplusplus
 }
