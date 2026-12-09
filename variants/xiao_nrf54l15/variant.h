@@ -117,8 +117,8 @@ static const uint8_t SCK  = PIN_SPI_SCK;
 #define PIN_IMU_MIC_PWR      (20)  // P0.01 — Sense IMU+MIC power enable
 #define PIN_RF_SW            (21)  // P2.03 — RF switch power enable
 #define PIN_RF_SW_CTL        (22)  // P2.05 — RF path select (0=ceramic, 1=ext)
-#define PIN_VBAT_EN          (23)  // P1.15 — VBAT divider enable
-#define PIN_VBAT_READ        (24)  // P1.14 — VBAT divider sense
+#define PIN_VBAT_EN          (23)  // P1.15 — VBAT divider enable, wait 5 ms before reading
+#define PIN_VBAT_READ        (24)  // P1.14 — VBAT divider sense, half the battery voltage
 
 #ifdef __cplusplus
 }
