@@ -57,4 +57,11 @@ void initVariant()
   // LED off (active low)
   pinMode(PIN_LED1, OUTPUT);
   ledOff(PIN_LED1);
+
+  // 2.4 GHz antenna switch as Seeed's board files set it at boot: ceramic antenna selected
+  // (PIN_RF_SW_CTL high selects the U.FL connector), then powered
+  pinMode(PIN_RF_SW_CTL, OUTPUT);
+  digitalWrite(PIN_RF_SW_CTL, LOW);
+  pinMode(PIN_RF_SW, OUTPUT);
+  digitalWrite(PIN_RF_SW, HIGH);
 }
