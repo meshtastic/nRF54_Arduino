@@ -46,3 +46,6 @@ jobs:
 
       - name: Build the bundled libraries for ${{ matrix.board }}
         run: pio run -d tests/libraries -e ${{ matrix.board }}
+
+      - name: Build the core tests for ${{ matrix.board }}
+        run: pio run -d tests/core -e ${{ matrix.board }}

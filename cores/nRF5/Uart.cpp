@@ -80,6 +80,11 @@ void Uart::begin(unsigned long baudrate, uint16_t config)
     return;
   }
 
+  // Bootloaders up to v0.5.0 start the application after a serial DFU with their UARTE
+  // enabled and interrupts set that IrqHandler() never clears.
+  nrfUart->ENABLE = UARTE_ENABLE_ENABLE_Disabled;
+  nrfUart->INTENCLR = 0xFFFFFFFFUL;
+
   nrfUart->PSEL.TXD = uc_pinTX;
   nrfUart->PSEL.RXD = uc_pinRX;
 
@@ -131,6 +136,12 @@ void Uart::begin(unsigned long baudrate, uint16_t config)
     nrfBaudRate = UARTE_BAUDRATE_BAUDRATE_Baud1M;
   }
 
+  // The constants are for a 16 MHz peripheral clock, UARTE00 runs at the core clock.
+  // The register has steps of 0x1000.
+  if (nrfUart == NRF_UARTE00) {
+    nrfBaudRate = (nrfBaudRate / (SystemCoreClock / 16000000UL) + 0x800UL) & ~0xFFFUL;
+  }
+
   nrfUart->BAUDRATE = nrfBaudRate;
 
   nrfUart->ENABLE = UARTE_ENABLE_ENABLE_Enabled;
@@ -140,6 +151,7 @@ void Uart::begin(unsigned long baudrate, uint16_t config)
 
   nrfUart->DMA.RX.PTR = (uint32_t)&rxRcv;
   nrfUart->DMA.RX.MAXCNT = 1;
+  nrfUart->EVENTS_DMA.RX.END = 0x0UL;
   nrfUart->TASKS_DMA.RX.START = 0x1UL;
 
   nrfUart->INTENSET = UARTE_INTENSET_DMARXEND_Msk | UARTE_INTENSET_DMATXEND_Msk;

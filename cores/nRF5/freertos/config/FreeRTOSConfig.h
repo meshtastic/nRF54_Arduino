@@ -52,7 +52,7 @@
 #define configUSE_TICKLESS_IDLE                                  1
 #define configUSE_TICKLESS_IDLE_SIMPLE_DEBUG                     1 /* See into vPortSuppressTicksAndSleep source code for explanation */
 #define configCPU_CLOCK_HZ                                       ( SystemCoreClock )
-#define configTICK_RATE_HZ                                       1024
+#define configTICK_RATE_HZ                                       1000
 #define configMAX_PRIORITIES                                     ( 5 )
 #define configMINIMAL_STACK_SIZE                                 ( 100 )
 #define configTOTAL_HEAP_SIZE                                    ( 4096 ) /* not used since we use malloc */
@@ -66,7 +66,8 @@
 #define configQUEUE_REGISTRY_SIZE                                2
 #define configUSE_QUEUE_SETS                                     0
 #define configUSE_TIME_SLICING                                   0
-#define configUSE_NEWLIB_REENTRANT                               0
+#define configUSE_NEWLIB_REENTRANT                               1
+#define portCLEAN_UP_TCB( pxTCB )                                vPortCleanUpReent( &( pxTCB )->xNewLib_reent )
 #define configENABLE_BACKWARD_COMPATIBILITY                      1
 
 #define configSUPPORT_STATIC_ALLOCATION                          1
