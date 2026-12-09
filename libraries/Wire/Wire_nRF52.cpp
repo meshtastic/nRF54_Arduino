@@ -214,6 +214,12 @@ uint8_t TwoWire::requestFrom(uint8_t address, size_t quantity, bool stopBit)
     return 0;
   }
 
+  // The RingBuffer holds one byte less than its size; a longer read would overrun it
+  if (quantity > sizeof(rxBuffer._aucBuffer) - 1)
+  {
+    quantity = sizeof(rxBuffer._aucBuffer) - 1;
+  }
+
   size_t byteRead = 0;
   rxBuffer.clear();
 
@@ -396,7 +402,7 @@ void TwoWire::onService(void)
 
     rxBuffer.clear();
 
-    nrf_twis_rx_prepare(_p_twis, rxBuffer._aucBuffer, sizeof(rxBuffer._aucBuffer));
+    nrf_twis_rx_prepare(_p_twis, rxBuffer._aucBuffer, sizeof(rxBuffer._aucBuffer) - 1);
   }
 
   if (nrf_twis_event_check(_p_twis, NRF_TWIS_EVENT_READ))
