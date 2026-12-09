@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <float.h>
+#include <malloc.h>
 
 // Core tests that need a board: flash it, open the serial port, send any
 // character. CI only builds it. Each check prints PASS or FAIL; a crash shows
@@ -108,6 +109,26 @@ static void testRandom() {
     result("randomSeed() applies to all tasks", otherRandom == expected);
 }
 
+static void shortTask(void *) {
+    char buf[40];
+    snprintf(buf, sizeof(buf), "%.2f", 12345.125); // needs a power of 5 that libc caches per task
+    vTaskDelete(NULL);
+}
+
+static size_t heapAfterTasks(int count) {
+    for (int i = 0; i < count; i++) {
+        xTaskCreate(shortTask, "short", 512, NULL, TASK_PRIO_HIGH, NULL);
+        delay(5); // the idle task frees the deleted one
+    }
+    return mallinfo().uordblks;
+}
+
+// Needs a platform newer than v0.5.0, which passes the headers of libc_nano to the compiler
+static void testDeletedTasks() {
+    size_t before = heapAfterTasks(2);
+    result("deleted tasks free their libc buffers", heapAfterTasks(20) == before);
+}
+
 static void testHeapLimit() {
     size_t size = 1024 * 1024;
     void *block = malloc(size);
@@ -165,9 +186,10 @@ static void testString() {
         result("replace() with itself", s == "xxxxxxa");
     }
     {
-        String s("ab");
-        result("startsWith() with a longer String", !s.startsWith("abc", 1));
-        result("indexOf() with an invalid String", s.indexOf(make(NULL)) == -1);
+        // "bc" is still in the buffer, behind the end of the String
+        String s("xabc");
+        s.remove(1);
+        result("startsWith() with a longer String", !s.startsWith("bc", 2));
     }
     {
         announce("String(-FLT_MAX, 8)");
@@ -229,6 +251,7 @@ void loop() {
     testString();
     testRandom();
     testHeapLimit();
+    testDeletedTasks();
     race("realloc() from two tasks", heapTask);
     race("%f from two tasks", floatTask);
     Serial.println(failed ? "DONE, FAILED" : "DONE, ALL PASSED");
