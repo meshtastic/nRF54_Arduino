@@ -40,7 +40,7 @@ const uint32_t g_ADigitalPinMap[] =
 
 void initVariant()
 {
-  // init onboard LEDs (active low)
+  // init onboard LEDs
   pinMode(PIN_LED1, OUTPUT);
   ledOff(PIN_LED1);
 

@@ -25,6 +25,9 @@
 extern "C" {
 #endif
 
+// A 32-bit tick count only converts to a millis() that wraps at 2^32 if a tick is a whole number of ms
+_Static_assert(1000 % configTICK_RATE_HZ == 0, "millis() must wrap at 2^32");
+
 uint32_t millis( void )
 {
   return tick2ms(xTaskGetTickCount());

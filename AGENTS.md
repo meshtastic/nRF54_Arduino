@@ -102,7 +102,7 @@ against them — the linker eliminates unused code via `--gc-sections`.
 The nRF54L SAADC implementation lives in
 `cores/nRF5/wiring_analog_nRF54L.c`. nRF54L's SAADC differs from nRF52
 in five ways: 0.9 V internal reference (not 0.6 V), multiplier gain
-enum (`Gain2_8` = 2/8, not `Gain1_6` = 1/6), microsecond TACQ count
+enum (`Gain2_8` = 2/8, not `Gain1_6` = 1/6), TACQ in steps of 125 ns
 (not enum), byte-count `MAXCNT` (not sample count), structured PSELP
 (`CONNECT | PORT | PIN`, not `AnalogInput0..7`). Don't try to merge
 the two — they're genuinely different peripherals.
@@ -198,5 +198,7 @@ variants/                    - per-board pin tables
 bootloader/s145/10.0.1/      - SoftDevice hex under nrf54l/
                                (bootloader hex lives in nRF54_Bootloader)
 tests/blink/                 - CI smoke test
+tests/libraries/             - CI compile test for the bundled libraries
+tests/core/                  - core tests to run on a board, CI only builds them
 .github/workflows/githubci.yml  - PIO matrix build for all 5 variants
 ```
