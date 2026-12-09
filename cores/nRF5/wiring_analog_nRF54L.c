@@ -49,7 +49,8 @@ extern "C" {
  *         Gain1   (1.0)    -> 0..0.9 V
  *         Gain2   (2.0)    -> 0..0.45 V
  *
- *   - TACQ is now a literal microsecond count (1..319), not an enum.
+ *   - TACQ is a count of 125 ns (1..319, time = (TACQ + 1) * 125 ns), not an
+ *     enum. The new TCONV field is (1..7, time = (TCONV + 1) * 250 ns).
  *
  *   - RESULT.MAXCNT is now in BYTES, not 16-bit samples. For a single
  *     sample we must write sizeof(int16_t) = 2 here, not 1.
@@ -61,8 +62,7 @@ extern "C" {
 
 static uint32_t saadcReference = SAADC_CH_CONFIG_REFSEL_Internal;
 static uint32_t saadcGain      = SAADC_CH_CONFIG_GAIN_Gain2_8;
-// TACQ is a literal microsecond count on nRF54L; default 3 us.
-static uint32_t saadcSampleTime = 3;
+static uint32_t saadcSampleTime = 3; // us
 static bool     saadcBurst     = false;
 
 static int readResolution = 10;
@@ -123,8 +123,7 @@ void analogOversampling( uint32_t ulOversampling )
 
 void analogSampleTime( uint8_t sTime )
 {
-  // Clamp into the hardware-supported range. TACQ is now a literal
-  // microsecond count, so the legacy 3/5/10/15/20/40 values pass through.
+  // 40 us is the most TACQ can do, like on the nRF52
   if (sTime < 1)   sTime = 3;
   if (sTime > 40)  sTime = 40;
   saadcSampleTime = sTime;
@@ -162,7 +161,8 @@ static uint32_t analogRead_internal( uint32_t pselp )
   NRF_SAADC->CH[0].CONFIG =
         ((saadcGain                      << SAADC_CH_CONFIG_GAIN_Pos)   & SAADC_CH_CONFIG_GAIN_Msk)
       | ((saadcReference                 << SAADC_CH_CONFIG_REFSEL_Pos) & SAADC_CH_CONFIG_REFSEL_Msk)
-      | ((saadcSampleTime                << SAADC_CH_CONFIG_TACQ_Pos)   & SAADC_CH_CONFIG_TACQ_Msk)
+      | (((saadcSampleTime * 8 - 1)      << SAADC_CH_CONFIG_TACQ_Pos)   & SAADC_CH_CONFIG_TACQ_Msk)
+      | ((SAADC_CH_CONFIG_TCONV_Max      << SAADC_CH_CONFIG_TCONV_Pos)  & SAADC_CH_CONFIG_TCONV_Msk)
       | ((SAADC_CH_CONFIG_MODE_SE        << SAADC_CH_CONFIG_MODE_Pos)   & SAADC_CH_CONFIG_MODE_Msk)
       | ((burst_field                    << SAADC_CH_CONFIG_BURST_Pos)  & SAADC_CH_CONFIG_BURST_Msk);
 
