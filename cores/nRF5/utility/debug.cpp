@@ -60,12 +60,6 @@ extern uint32_t __StackLimit[];
 extern "C"
 {
 
-void HardFault_Handler(void)
-{
-  // reset on hardfault
-  NVIC_SystemReset();
-}
-
 // The heap grows up to the stack limit (see _sbrk in new.cpp), __HeapLimit is not used
 int dbgHeapTotal(void)
 {

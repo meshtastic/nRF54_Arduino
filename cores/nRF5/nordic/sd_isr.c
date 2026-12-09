@@ -43,3 +43,9 @@ void sd_isr_forwarding_disable(void)
 {
     sd_isr_forward_enabled = 0;
 }
+
+// HardFault outside the SoftDevice (sd_isr.S); a sketch can override it
+__attribute__((weak)) void C_HardFault_Handler(void)
+{
+    NVIC_SystemReset();
+}
