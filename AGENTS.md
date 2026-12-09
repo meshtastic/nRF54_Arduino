@@ -198,5 +198,7 @@ variants/                    - per-board pin tables
 bootloader/s145/10.0.1/      - SoftDevice hex under nrf54l/
                                (bootloader hex lives in nRF54_Bootloader)
 tests/blink/                 - CI smoke test
+tests/libraries/             - CI compile test for the bundled libraries
+tests/core/                  - core tests to run on a board, CI only builds them
 .github/workflows/githubci.yml  - PIO matrix build for all 5 variants
 ```
