@@ -214,6 +214,12 @@ uint8_t TwoWire::requestFrom(uint8_t address, size_t quantity, bool stopBit)
     return 0;
   }
 
+  // The RingBuffer holds one byte less than its size; a longer read would overrun it
+  if (quantity > sizeof(rxBuffer._aucBuffer) - 1)
+  {
+    quantity = sizeof(rxBuffer._aucBuffer) - 1;
+  }
+
   size_t byteRead = 0;
   rxBuffer.clear();
 
@@ -396,7 +402,7 @@ void TwoWire::onService(void)
 
     rxBuffer.clear();
 
-    nrf_twis_rx_prepare(_p_twis, rxBuffer._aucBuffer, sizeof(rxBuffer._aucBuffer));
+    nrf_twis_rx_prepare(_p_twis, rxBuffer._aucBuffer, sizeof(rxBuffer._aucBuffer) - 1);
   }
 
   if (nrf_twis_event_check(_p_twis, NRF_TWIS_EVENT_READ))
@@ -448,17 +454,14 @@ void TwoWire::onService(void)
 // Per-variant peripheral instance overrides for Wire/Wire1.
 //
 // Default mapping uses the legacy nRF52 names that nrf54l_compat.h aliases to
-// nRF54L TWIM20/TWIM22 (SERIAL20/22 fabric). Boards that share their SERIALx
-// fabric with SPI or UART on the same pins (e.g. XIAO nRF54L15, where SPI and
-// Serial1 both want SERIAL00) should pick dedicated TWI controllers in their
-// variant.h, e.g.:
+// nRF54L TWIM20/TWIM22. TWIMn shares the SERIALn instance with SPIMn, SPISn,
+// TWISn and UARTEn, so boards that use SERIAL20 for SPI or a UART (e.g. XIAO
+// nRF54L15, where Serial1 is UARTE20) pick another instance in their variant.h:
 //
 //     #define WIRE_TWIM       NRF_TWIM22
 //     #define WIRE_TWIS       NRF_TWIS22
 //     #define WIRE_IRQN       SERIAL22_IRQn
 //     #define WIRE_IRQ_HANDLER SERIAL22_IRQHandler
-//
-// to avoid clashing with the serial-fabric peripherals on the same pins.
 #ifndef WIRE_TWIM
   #define WIRE_TWIM           NRF_TWIM0
   #define WIRE_TWIS           NRF_TWIS0

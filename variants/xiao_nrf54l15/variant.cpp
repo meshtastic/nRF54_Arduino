@@ -48,6 +48,7 @@ const uint32_t g_ADigitalPinMap[] =
   67,   // 21 = RF_SW = P2.03
   69,   // 22 = RF_SW_CTL = P2.05
   47,   // 23 = VBAT_EN = P1.15
+  46,   // 24 = VBAT_READ = P1.14
 };
 
 
@@ -56,4 +57,11 @@ void initVariant()
   // LED off (active low)
   pinMode(PIN_LED1, OUTPUT);
   ledOff(PIN_LED1);
+
+  // 2.4 GHz antenna switch as Seeed's board files set it at boot: ceramic antenna selected
+  // (PIN_RF_SW_CTL high selects the U.FL connector), then powered
+  pinMode(PIN_RF_SW_CTL, OUTPUT);
+  digitalWrite(PIN_RF_SW_CTL, LOW);
+  pinMode(PIN_RF_SW, OUTPUT);
+  digitalWrite(PIN_RF_SW, HIGH);
 }

@@ -68,32 +68,23 @@ void SPIClass::_configure(uint8_t mode, uint8_t bitOrder)
 
 void SPIClass::_setFrequency(uint32_t freq)
 {
-  // nRF54L SPIM uses PRESCALER register: SPI_CLK = PCLK / PRESCALER
-  // PCLK is typically 128 MHz for nRF54L
-  // Prescaler must be even, minimum 2
-  uint32_t prescaler;
+  // SCK = peripheral clock / prescaler, an even number up to 126. SPIM00 runs at the core clock,
+  // so 1.016 MHz is the slowest it can do; the other instances run at 16 MHz.
+  bool     const is_spim00 = (_p_spim == NRF_SPIM00);
+  uint32_t const pclk      = is_spim00 ? SystemCoreClock : 16000000UL;
 
-  if (freq >= 32000000) {
-    prescaler = 4;       // 32 MHz
-  } else if (freq >= 16000000) {
-    prescaler = 8;       // 16 MHz
-  } else if (freq >= 8000000) {
-    prescaler = 16;      // 8 MHz
-  } else if (freq >= 4000000) {
-    prescaler = 32;      // 4 MHz
-  } else if (freq >= 2000000) {
-    prescaler = 64;      // 2 MHz
-  } else if (freq >= 1000000) {
-    prescaler = 128;     // 1 MHz
-  } else if (freq >= 500000) {
-    prescaler = 256;     // 500 kHz
-  } else if (freq >= 250000) {
-    prescaler = 512;     // 250 kHz
-  } else {
-    prescaler = 1024;    // 125 kHz
+  uint32_t prescaler = 126;
+  if (freq > pclk / 126)
+  {
+    // Round up: never faster than requested
+    prescaler = (freq < pclk) ? ((pclk + freq - 1) / freq + 1) & ~1UL : 2;
+    prescaler = max(prescaler, is_spim00 ? 4UL : 2UL);
   }
 
   nrf_spim_prescaler_set(_p_spim, prescaler);
+
+  // Part of the workaround for erratum 8, see transfer()
+  _p_spim->IFTIMING.CSNDUR = prescaler / 2 + 1;
 }
 
 void SPIClass::begin()
@@ -197,6 +188,11 @@ void SPIClass::transfer(const void *tx_buf, void *rx_buf, size_t count)
   const uint8_t* tx_buf8 = (const uint8_t*) tx_buf;
   uint8_t* rx_buf8 = (uint8_t*) rx_buf;
 
+  // Erratum 8: with CPHA = 0 and a prescaler above 2, the first bit can be wrong if it is 1.
+  // Same workaround as nrfx_spim.c.
+  bool const erratum8 = ((_dataMode == SPI_MODE0) || (_dataMode == SPI_MODE2)) && (_p_spim->PRESCALER > 2);
+  volatile uint32_t* const erratum8_reg = (volatile uint32_t*) ((uint32_t) _p_spim + 0xC84);
+
   while (count)
   {
     size_t xfer_len = min(count, (size_t) SPI_DMA_CHUNK);
@@ -207,11 +203,13 @@ void SPIClass::transfer(const void *tx_buf, void *rx_buf, size_t count)
 
     // Clear event and start
     nrf_spim_event_clear(_p_spim, NRF_SPIM_EVENT_END);
+    if (erratum8) *erratum8_reg = 0x82;
     nrf_spim_task_trigger(_p_spim, NRF_SPIM_TASK_START);
 
     // Wait for completion
     while (!nrf_spim_event_check(_p_spim, NRF_SPIM_EVENT_END)) { /* spin */ }
     nrf_spim_event_clear(_p_spim, NRF_SPIM_EVENT_END);
+    if (erratum8) *erratum8_reg = 0;
 
     count -= xfer_len;
     if (tx_buf8) tx_buf8 += xfer_len;

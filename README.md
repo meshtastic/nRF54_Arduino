@@ -18,8 +18,8 @@ support, and there are no plans to add any. Use PlatformIO.
 | `xiao_nrf54l15` | nRF54L15 | Seeed Studio XIAO nRF54L15 |
 | `xiao_nrf54l15_sense` | nRF54L15 | Seeed Studio XIAO nRF54L15 Sense |
 | `nrf54l15dk` | nRF54L15 | Nordic nRF54L15-DK |
-| `nrf54l10dk` | nRF54L10 | Nordic nRF54L15-DK with L10 silicon |
-| `nrf54l05dk` | nRF54L05 | Nordic nRF54L15-DK with L05 silicon |
+| `nrf54l10dk` | nRF54L10 | Nordic nRF54L15-DK, emulating the nRF54L10 |
+| `nrf54l05dk` | nRF54L05 | Nordic nRF54L15-DK, emulating the nRF54L05 |
 
 Board JSONs and upload tooling live in the
 [PlatformIO platform repo](https://github.com/meshtastic/platform-nordicnrf54).
@@ -61,8 +61,8 @@ package, and toolchains automatically on first build.
   `NRF_GPIOTE` → `NRF_GPIOTE20`, `NRF_QDEC` → `NRF_QDEC20`) so the
   Adafruit PWM, Tone, SPI, Wire and RotaryEncoder code compiles unmodified
 - **`wiring_analog_nRF54L.c`** — dedicated SAADC implementation for
-  nRF54L (different reference voltage, multiplier gains, microsecond
-  TACQ, byte-count MAXCNT, structured PSELP)
+  nRF54L (different reference voltage, multiplier gains, TACQ in
+  steps of 125 ns, byte-count MAXCNT, structured PSELP)
 - **InternalFileSystem (LittleFS)** wired against
   `__flash_arduino_start` / `__flash_arduino_end` linker symbols, so no
   per-chip ifdefs in C++ code
@@ -85,9 +85,10 @@ of RRAM.
 | nRF54L15 | `0x0 – 0x8000` | `0x8000 – 0x147000` | `0x147000 – 0x14E000` | `0x14F000` | `0x15A800` |
 
 RAM: `0x20000000 – 0x20004800` belongs to the SoftDevice, the application
-runs from `0x20004800` to `0x20017F80` / `0x2002FF80` / `0x2003FF80` (L05 /
-L10 / L15); the last 128 bytes of RAM hold the
-bootloader's BLE peer data and double-reset marker. The layout matches the
+runs from `0x20004800` to `0x20017F80` / `0x2002FF80` / `0x2003FD80` (L05 /
+L10 / L15); the next 128 bytes hold the bootloader's BLE peer data and
+double-reset marker. On the L15 the FLPR (RISC-V) core saves its context in
+the last 512 bytes, `0x2003FE00 – 0x20040000`. The layout matches the
 [nRF54_Bootloader](https://github.com/meshtastic/nRF54_Bootloader) linker
 scripts.
 
@@ -99,10 +100,11 @@ scripts.
   over UART, not over native CDC.
 - **No `Adafruit_nRFCrypto`.** nRF52840's CryptoCell CC310 is replaced
   by CRACEN on nRF54L. Use `nRF54Crypto/` instead.
-- **HardwarePWM and Wire share peripheral fabric on XIAO.** On the XIAO
-  variants, `Wire` is routed to TWIM22 (a dedicated TWI controller)
-  via a per-variant override so it doesn't compete with SPI/UARTE on
-  the SERIAL00/SERIAL20 fabric. See
+- **Shared serial instances on XIAO.** SPIM, SPIS, TWIM, TWIS and UARTE
+  with the same number share one SERIALxx instance. On the XIAO variants
+  `Serial1` is UARTE20, `Serial2` is UARTE00 and `SPI` is SPIM00, so
+  `Serial2` and `SPI` exclude each other. A per-variant override moves
+  `Wire` to TWIM22. See
   [variants/xiao_nrf54l15/variant.h](variants/xiao_nrf54l15/variant.h).
 - **PIN pairing uses LE Secure Connections.** s145 rates legacy passkey
   pairing as unauthenticated (security level 2); characteristics with MITM

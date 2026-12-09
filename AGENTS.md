@@ -126,10 +126,12 @@ chip-independently. Per-chip values (from `nrf54l<chip>_s145_v10.ld`):
 | nRF54L10 | `0x8000 – 0xC7000` | `0xC7000 – 0xCE000` | `0xCF000` | `0xDA800` |
 | nRF54L15 | `0x8000 – 0x147000` | `0x147000 – 0x14E000` | `0x14F000` | `0x15A800` |
 
-App RAM ends at `0x20017F80` / `0x2002FF80` / `0x2003FF80` (L05 96 KB, L10
+App RAM ends at `0x20017F80` / `0x2002FF80` / `0x2003FD80` (L05 96 KB, L10
 192 KB, L15 256 KB); the bootloader keeps its BLE peer data and the
-double-reset marker in the last 128 bytes. Both sides must agree, so change
-the layout in the bootloader repo's `linker/` scripts in the same step.
+double-reset marker in the 128 bytes above. On the L15, `0x2003FE00 –
+0x20040000` stays free for the FLPR's saved context (`VPR00_VPRSAVEADDR`).
+Both sides must agree, so change the layout in the bootloader repo's
+`linker/` scripts in the same step.
 
 ### SoftDevice files are split by SoC family, not by SoC
 
@@ -196,5 +198,7 @@ variants/                    - per-board pin tables
 bootloader/s145/10.0.1/      - SoftDevice hex under nrf54l/
                                (bootloader hex lives in nRF54_Bootloader)
 tests/blink/                 - CI smoke test
+tests/libraries/             - CI compile test for the bundled libraries
+tests/core/                  - core tests to run on a board, CI only builds them
 .github/workflows/githubci.yml  - PIO matrix build for all 5 variants
 ```

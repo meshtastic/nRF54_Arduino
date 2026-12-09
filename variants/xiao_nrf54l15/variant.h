@@ -24,8 +24,8 @@ extern "C"
 #endif // __cplusplus
 
 // Number of pins defined in PinDescription array
-#define PINS_COUNT           (24)
-#define NUM_DIGITAL_PINS     (24)
+#define PINS_COUNT           (25)
+#define NUM_DIGITAL_PINS     (25)
 #define NUM_ANALOG_INPUTS    (8)
 #define NUM_ANALOG_OUTPUTS   (0)
 
@@ -45,8 +45,8 @@ extern "C"
 #define PIN_BUTTON1          (17)  // P0.00
 
 /*
- * Analog pins — mapped to D0..D7 which correspond to SAADC-capable pins
- * (The XIAO maps A0..A7 to D0..D7)
+ * Analog pins: the XIAO maps A0..A7 to D0..D7, but only A0..A3 (AIN0..AIN3) and A5 (AIN4) have an
+ * SAADC input. AIN7 is PIN_VBAT_READ.
  */
 #define PIN_A0               (0)
 #define PIN_A1               (1)
@@ -73,9 +73,20 @@ static const uint8_t A7  = PIN_A7;
  * Serial interfaces
  */
 
-// Serial1 — default UART on D6 (TX) / D7 (RX)
-#define PIN_SERIAL1_TX      (6)   // P2.08
-#define PIN_SERIAL1_RX      (7)   // P2.07
+// Serial1 (Serial): the SAMD11 USB bridge (UARTE20)
+#define PIN_SERIAL1_TX      PIN_SAMD11_RX
+#define PIN_SERIAL1_RX      PIN_SAMD11_TX
+#define SERIAL1_UARTE       NRF_UARTE20
+#define SERIAL1_IRQN        SERIAL20_IRQn
+#define SERIAL1_IRQ_HANDLER SERIAL20_IRQHandler
+
+// Serial2: D6 (TX) / D7 (RX). UARTE00 shares SERIAL00 with SPI (SPIM00), so use one or the other.
+#define PIN_SERIAL2_TX      (6)   // P2.08
+#define PIN_SERIAL2_RX      (7)   // P2.07
+#define SERIAL2_UARTE       NRF_UARTE00
+#define SERIAL2_IRQN        SERIAL00_IRQn
+#define SERIAL2_IRQ_HANDLER SERIAL00_IRQHandler
+#define SERIAL_PORT_HARDWARE_OPEN Serial2
 
 /*
  * SPI Interfaces
@@ -94,10 +105,9 @@ static const uint8_t SCK  = PIN_SPI_SCK;
 /*
  * Wire Interfaces
  *
- * Route Wire to TWIM22, a dedicated TWI controller, instead of the default
- * NRF_TWIM0 alias which lands on SERIAL20 (shared with SPIM20/UARTE20). This
- * matches the NRF54L15-Clean-Arduino-core XIAO convention and keeps I2C free
- * of the SERIALx fabric used by SPI/Serial1 on the P2 header pins.
+ * Route Wire to TWIM22 instead of TWIM20, the default NRF_TWIM0 alias. SPIM,
+ * SPIS, TWIM, TWIS and UARTE with the same number share one SERIALxx instance,
+ * and SERIAL20 runs Serial1 (UARTE20). Nothing else on the XIAO uses SERIAL22.
  */
 #define WIRE_INTERFACES_COUNT 1
 
@@ -117,8 +127,8 @@ static const uint8_t SCK  = PIN_SPI_SCK;
 #define PIN_IMU_MIC_PWR      (20)  // P0.01 — Sense IMU+MIC power enable
 #define PIN_RF_SW            (21)  // P2.03 — RF switch power enable
 #define PIN_RF_SW_CTL        (22)  // P2.05 — RF path select (0=ceramic, 1=ext)
-#define PIN_VBAT_EN          (23)  // P1.15 — VBAT divider enable
-#define PIN_VBAT_READ        PIN_A7  // P1.14 — VBAT divider sense
+#define PIN_VBAT_EN          (23)  // P1.15 — VBAT divider enable, wait 5 ms before reading
+#define PIN_VBAT_READ        (24)  // P1.14 — VBAT divider sense, half the battery voltage
 
 #ifdef __cplusplus
 }
