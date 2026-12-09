@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.6.0 — 2026-12-09
+
+Requires s145 10.0.1. Use with bootloader 0.6.0: on the nRF54L15 both keep
+RAM below the FLPR context save area at `0x2003FE00`. Bootloader 0.5.0 keeps
+working.
+
+On the XIAO nRF54L15 and Sense, `Serial1` moved from D6/D7 to the USB bridge
+(UARTE20, P1.08/P1.09); D6/D7 is now `Serial2`. Sketches that use `Serial1`
+on D6/D7 need `Serial2`.
+
+- `Serial` reaches the USB serial port on every board. The nRF54L05/L10 DK
+  variants use the nRF54L15 DK pins, as Nordic emulates both on that DK;
+  the nRF54L15 DK LEDs are active high
+- `Uart::begin()` resets the UARTE first; bootloaders up to 0.5.0 left
+  UARTE20 enabled after a serial DFU. `write()` after `end()` returns 0
+  instead of faulting
+- Allocator: `realloc()`, `calloc()`, `strdup()` and allocations inside libc
+  take the heap lock; the bounded `_sbrk()` is always linked
+- newlib state per task (`configUSE_NEWLIB_REENTRANT` 1), about 290 bytes of
+  RAM per task
+- String: float buffer overflows and memory errors in `s += s`, `move()`,
+  `replace()`, `indexOf()` and `startsWith()` fixed
+- Print: `printf()` cuts at 255 characters instead of sending stack content
+  and returns the byte count; `%f` is always linked (11 to 13 KB of flash in
+  sketches that use `printf()` without `String`)
+- FreeRTOS tick at 1000 Hz: `millis()` wraps at 2^32 (it jumped 28 hours at
+  the 48.5 day wrap), `portTICK_PERIOD_MS` is 1, a raw tick is 1 ms
+- HardFault goes to the SoftDevice while it is enabled, otherwise to a weak
+  `C_HardFault_Handler()` that resets; `nrf_error_cb()` resets
+- XIAO: `PIN_VBAT_READ` is pin 24 (P1.14, AIN7) instead of D7;
+  `initVariant()` powers the antenna switch with the ceramic antenna selected
+- SPI: prescaler from the clock of the instance, never faster than
+  requested; clocks below 2 MHz ran at 32 MHz and `SPI1` at 1/8. nRF54L
+  erratum 8 workaround (wrong first bit in modes 0 and 2)
+- `analogRead()`: acquisition time in 125 ns steps (the 3 us default was
+  0.5 us), conversion time in range
+- Wire: `requestFrom()` and the TWIS receive limited to 63 bytes;
+  `endTransmission()` without data probes the address on the GPIOs, as the
+  TWIM can't send 0 bytes; `Wire` links on the nRF54L05/L10 DK
+- GRTC sleep TIMEOUT 6, one LFCLK cycle above WAKETIME as the datasheet
+  requires
+- nRF54Crypto configures the TRNG as nrfx does: the first word takes 20 us
+  instead of 530 us
+- Bluefruit: the connection LED timer is skipped when `begin()` failed
+  before creating it
+- nRF54L15: application RAM ends at `0x2003FD80`, 512 bytes less;
+  `0x2003FE00-0x20040000` is left to the FLPR
+- nrfx glue defines `NRFX_CLZ`/`NRFX_CTZ` and `NRFY_CACHE_*`, fixing build
+  warnings
+- CI builds `tests/libraries` and `tests/core`
+
 ## 0.5.1 — 2026-10-26
 
 - nRF54L05 and nRF54L10: application RAM ends at `0x20017F80` / `0x2002FF80`
