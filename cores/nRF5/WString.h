@@ -195,6 +195,7 @@ protected:
 	void init(void);
 	void invalidate(void);
 	unsigned char changeBuffer(unsigned int maxStrLen);
+	unsigned char concatFloat(double value, unsigned char decimalPlaces);
 	unsigned char concat(const char *cstr, unsigned int length);
 
 	// copy and move

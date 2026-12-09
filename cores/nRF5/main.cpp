@@ -34,6 +34,10 @@ void Bluefruit_printInfo() __attribute__((weak));
 void Bluefruit_printInfo() {}
 #endif
 
+// Links %f support into newlib-nano, here because main.cpp is always linked. Without it,
+// %f prints nothing and returns a random length.
+asm(".global _printf_float");
+
 // Weak empty variant initialization function.
 // May be redefined by variant files.
 void initVariant() __attribute__((weak));

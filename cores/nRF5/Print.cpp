@@ -190,16 +190,16 @@ size_t Print::println(const Printable& x)
 size_t Print::printf(const char * format, ...)
 {
   char buf[256];
-  int len;
 
   va_list ap;
   va_start(ap, format);
-
-  len = vsnprintf(buf, 256, format, ap);
-  this->write(buf, len);
-
+  int len = vsnprintf(buf, sizeof(buf), format, ap);
   va_end(ap);
-  return len;
+
+  if (len < 0) return 0;
+
+  // For longer text, vsnprintf() returns the length it would have had
+  return write(buf, min((size_t) len, sizeof(buf) - 1));
 }
 
 // Private Methods /////////////////////////////////////////////////////////////
@@ -226,12 +226,7 @@ size_t Print::printNumber(unsigned long n, uint8_t base)
 
 size_t Print::printFloat(double number, uint8_t digits)
 {
-  char buf[256];
-  size_t s=0;
-
-  s = snprintf(buf, 256, "%.*f", digits, number);
-  s = write(buf, s);
-  return s;
+  return printf("%.*f", digits, number);
 }
 
 size_t Print::printBuffer(uint8_t const buffer[], int len, char delim, int byteline)

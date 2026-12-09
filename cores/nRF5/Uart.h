@@ -96,10 +96,11 @@ class Uart : public HardwareSerial
 //
 // SERIAL_PORT_HARDWARE_OPEN  Hardware serial ports which are open for use.  Their RX & TX
 //                            pins are NOT connected to anything by default.
-// nRF54L has no USB — Serial1 (UART) is the only serial port
 #define SERIAL_PORT_MONITOR         Serial1
 #define SERIAL_PORT_HARDWARE        Serial1
+#ifndef SERIAL_PORT_HARDWARE_OPEN
 #define SERIAL_PORT_HARDWARE_OPEN   Serial1
+#endif
 
 extern Uart Serial1;
 
